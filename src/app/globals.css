@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Black, and one green (Tea Green, #D0F0C0) at rising strength — dim and mute are that same
+   * green blended down toward black for hierarchy, ink and lume are the green itself. No third
+   * hue anywhere in the palette. */
+  --color-abyss: #000000;
+  --color-ink: #bbd8ad;
+  --color-mute: #9cb490;
+  --color-dim: #72846a;
+  --color-lume: #d0f0c0;
+  --color-panel: #0c0f0b;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@utility px-gutter {
+  padding-inline: clamp(20px, 5.6vw, 80px);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-abyss);
+  }
+  body {
+    position: relative;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: rgb(208 240 192 / 0.3);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-lume);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* A quiet CRT texture instead of a shader or particle engine — a flat terminal screen, not a
+   * light show. Two very faint scanlines plus a soft vignette toward the edges; everything else
+   * (the readability, the contrast) comes from the type and color, not this layer. */
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse 80vw 70vh at 50% 0%, rgb(208 240 192 / 0.05), transparent 65%),
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.1) 0px, rgb(0 0 0 / 0.1) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode: overlay;
+  }
+
+  .frame {
+    background: var(--color-panel);
+    box-shadow:
+      0 0 0 1px rgb(156 180 144 / 0.16),
+      0 50px 90px -40px rgb(0 0 0 / 0.75);
+  }
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .line-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    transition: color 0.3s ease;
+  }
+  .line-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 10px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.25;
+    transform-origin: left center;
+    transition: opacity 0.35s ease;
+  }
+  .line-link svg {
+    flex: none;
+    transition: translate 0.5s var(--ease-out-quint);
+  }
+
+  /* A blinking terminal cursor, used after the last typed character of the whoami line. */
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1em;
+    background: var(--color-lume);
+    vertical-align: text-bottom;
+    margin-left: 0.15em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor {
+      animation: cursor-blink 1.1s step-end infinite;
+    }
+  }
+  @keyframes cursor-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* File-tree rows in Work: a prompt caret that slides in and brightens on hover/focus, like a
+   * selection bar in a terminal file picker. */
+  .file-row {
+    position: relative;
+  }
+  .file-row::before {
+    content: '>';
+    position: absolute;
+    left: -1.1em;
+    color: var(--color-lume);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .file-row:hover::before {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  .file-row:focus-within::before {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
